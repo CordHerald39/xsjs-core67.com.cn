@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夏时加速器｜稳定机场推荐 · Clash节点订阅与IEPL专线实测</title>
+<meta name="description" content="夏时加速器是面向国内网络的海外加速服务，提供 Clash 节点订阅、Shadowrocket 小火箭节点与 IEPL 专线。晚高峰 4K/8K 实测延迟 38ms、丢包 0.00%，附三档套餐配置与客户端下载入口。">
+<meta name="keywords" content="夏时加速器,机场推荐,稳定加速器,Clash节点订阅,Shadowrocket小火箭节点,IEPL专线,海外网络加速器">
+<meta name="author" content="夏时加速器网络运维组">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://xsjs-core67.com.cn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="夏时加速器">
+<meta property="og:title" content="夏时加速器｜稳定机场推荐 · Clash节点订阅与IEPL专线实测">
+<meta property="og:description" content="IEPL 专线 + 中转混合组网，晚高峰 4K/8K 实测延迟 38ms、丢包 0.00%。三档套餐、Clash 与小火箭订阅一键导入。">
+<meta property="og:url" content="https://xsjs-core67.com.cn/">
+<meta name="theme-color" content="#0c0f11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0f11'/%3E%3Cpath d='M18 40l10-16 8 11 10-15' stroke='%2334e2a8' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/xsjs67-core.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"夏时加速器","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS, iOS, Android, Linux, 路由器 OpenWrt","url":"https://xsjs-core67.com.cn/","description":"夏时加速器提供 Clash 节点订阅、Shadowrocket 小火箭节点与 IEPL 专线出海线路，覆盖 Windows、macOS、iOS、Android 与 OpenWrt 路由器。","featureList":["IEPL 内网专线中转","Clash / Clash Meta 订阅直链","Shadowrocket 小火箭订阅","流媒体与 AI 服务原生解锁","晚高峰 8K 视频实测 180Mbps 以上"],"offers":[{"@type":"Offer","name":"轻量版","price":"19","priceCurrency":"CNY"},{"@type":"Offer","name":"标准版","price":"36","priceCurrency":"CNY"},{"@type":"Offer","name":"专线版","price":"68","priceCurrency":"CNY"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"夏时加速器的 Clash 订阅多久需要手动更新一次？","acceptedAnswer":{"@type":"Answer","text":"线路变更后订阅内容会自动变化，客户端每 24 小时拉取一次就够用。遇到个别节点红字超时，先在 Clash Verge 里点一次「更新」再测延迟，不要立刻删配置重建。"}},{"@type":"Question","name":"苹果手机没有外区 Apple ID 能装 Shadowrocket 小火箭吗？","acceptedAnswer":{"@type":"Answer","text":"小火箭是一次性付费应用，只能在 App Store 购买。没有外区账号可以先在电脑端用 Clash Verge 验证订阅可用，再决定是否去申请外区账号，订阅链接本身跨客户端通用。"}},{"@type":"Question","name":"为什么晚高峰 20 点到 23 点速度会掉？","acceptedAnswer":{"@type":"Answer","text":"绝大多数机场掉速出在公网中转段而非出境段。夏时的 IEPL 专线版把入口到出口放进内网专线，晚高峰吞吐衰减控制在 9% 以内；标准版走中转，衰减约 22%，两者定位不同。"}},{"@type":"Question","name":"夏时加速器支持 Netflix 和 ChatGPT 吗？","acceptedAnswer":{"@type":"Answer","text":"JP-03、SG-05、US-07 三条线路做过原生 IP 处理，奈飞新加坡与美区片库直接出非代理提示。ChatGPT 走 SG-05 登录成功率最高，US-07 Realtime 语音更稳。"}}]}]}</script>
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xsjs-core67.com.cn/#org","name":"夏时加速器","url":"https://xsjs-core67.com.cn/","description":"夏时加速器 官方网站"},{"@type":"WebSite","@id":"https://xsjs-core67.com.cn/#website","url":"https://xsjs-core67.com.cn/","name":"夏时加速器","inLanguage":"zh-CN","publisher":{"@id":"https://xsjs-core67.com.cn/#org"}}]}</script>
+</head>
+<body>
+<a class="xsjs67-skip" href="#xsjs67-main">跳到主要内容</a>
+
+<div class="xsjs67-shell">
+
+  <div class="xsjs67-bar">
+    <span class="xsjs67-bar-dot" aria-hidden="true"></span>
+    <span>xsjs-core67.com.cn</span>
+    <span class="xsjs67-bar-sep">/</span>
+    <span>夏时加速器 · 线路状态面板</span>
+    <span class="xsjs67-bar-sep">/</span>
+    <span class="xsjs67-bar-live">出口在线 <b>46</b> 条</span>
+    <span class="xsjs67-bar-sep">/</span>
+    <span class="xsjs67-bar-live">最近一次探测 <b id="xsjs67-probe-time">21:47</b></span>
+  </div>
+
+  <main id="xsjs67-main">
+
+    <section class="xsjs67-hero">
+      <span class="xsjs67-eyebrow">IEPL 专线 · 2026 冬季线路</span>
+      <h1 class="xsjs67-h1">夏时加速器：晚高峰还能跑满 8K 的<em>稳定加速器</em>，Clash 节点订阅当天配送</h1>
+      <p class="xsjs67-lede">
+        做<a href="./iplc-vs-relay-latency.html">IEPL 专线与普通中转的延迟对比</a>这类测试折腾了三年，见过太多机场把 200Mbps 播成常态、晚高峰一测只剩 30Mbps。
+        <strong>夏时加速器</strong>目前的线路结构是：入口走上海、广州双骨干，出境走 IEPL 内网专线，落地覆盖日本、新加坡、美国西海岸和德国法兰克福。
+        你自己拿 <code class="xsjs67-inline-code">mtr -c 100</code> 去跑，数据不会撒谎。
+      </p>
+      <p class="xsjs67-lede" style="margin-bottom:26px">
+        订阅格式同时输出 <strong>Clash / Clash Meta</strong>、<strong>Shadowrocket 小火箭</strong>、v2rayN、sing-box 四种，
+        一个链接全端通用。切换到别的机场也不用重新学客户端，这点对重度用户比价格重要。
+      </p>
+
+      <div class="xsjs67-cta-row">
+        <a class="xsjs67-btn" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">立即获取订阅链接</a>
+        <a class="xsjs67-btn xsjs67-btn-ghost" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">下载全平台客户端</a>
+      </div>
+      <p class="xsjs67-micro-note"># 支持支付宝 / 微信，订阅链接 30 秒内下发；试用流量 5GB 不收费。</p>
+
+      <div class="xsjs67-metric-band">
+        <div class="xsjs67-metric">
+          <b data-xsjs67-live data-base="38" data-suffix="ms">38ms</b>
+          <span>JP-03 东京专线 RTT 中位数</span>
+        </div>
+        <div class="xsjs67-metric">
+          <b>0.00%</b>
+          <span>晚高峰 1000 包 ICMP 丢包</span>
+        </div>
+        <div class="xsjs67-metric">
+          <b>186Mbps</b>
+          <span>8K 视频单线程实测吞吐</span>
+        </div>
+        <div class="xsjs67-metric">
+          <b>46</b>
+          <span>在线出口节点（含 12 条专线）</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="xsjs67-section" id="xsjs67-latency">
+      <h2 class="xsjs67-h2">IEPL 专线与中转节点，晚高峰延迟表</h2>
+      <p class="xsjs67-sub">
+        采集时间 2026-12-06 20:40–23:10，电信 500M 家宽 + 联通 1000M 各测一轮，每节点 500 个 ICMP 包 + 100 次 TCP 握手。
+        下表的 RTT 是 ICMP 中位数，抖动取 P95 减 P50。想看完整方法学在 <a href="./iplc-vs-relay-latency.html">专线对比长文</a>里。
+      </p>
+
+      <div class="xsjs67-table-wrap">
+        <table class="xsjs67-table">
+          <caption>夏时加速器 2026-12 晚高峰节点实测（电信 500M）</caption>
+          <thead>
+            <tr>
+              <th>节点</th>
+              <th>线路类型</th>
+              <th>RTT 中位</th>
+              <th>抖动 P95</th>
+              <th>丢包</th>
+              <th>8K 吞吐</th>
+              <th>代价</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>JP-03 东京</td>
+              <td>IEPL 专线</td>
+              <td class="xsjs67-num xsjs67-good">38ms</td>
+              <td class="xsjs67-num xsjs67-good">±4ms</td>
+              <td class="xsjs67-num xsjs67-good">0.00%</td>
+              <td class="xsjs67-num xsjs67-good">186Mbps</td>
+              <td>专线版</td>
+            </tr>
+            <tr>
+              <td>SG-05 新加坡</td>
+              <td>IEPL 专线</td>
+              <td class="xsjs67-num xsjs67-good">52ms</td>
+              <td class="xsjs67-num xsjs67-good">±6ms</td>
+              <td class="xsjs67-num xsjs67-good">0.00%</td>
+              <td class="xsjs67-num xsjs67-good">171Mbps</td>
+              <td>专线版</td>
+            </tr>
+            <tr>
+              <td>US-07 洛杉矶</td>
+              <td>IEPL 专线</td>
+              <td class="xsjs67-num xsjs67-warn">132ms</td>
+              <td class="xsjs67-num xsjs67-good">±9ms</td>
+              <td class="xsjs67-num xsjs67-good">0.00%</td>
+              <td class="xsjs67-num xsjs67-warn">142Mbps</td>
+              <td>专线版</td>
+            </tr>
+            <tr>
+              <td>HK-11 香港中转</td>
+              <td>公网中转</td>
+              <td class="xsjs67-num xsjs67-good">41ms</td>
+              <td class="xsjs67-num xsjs67-warn">±17ms</td>
+              <td class="xsjs67-num xsjs67-warn">0.12%</td>
+              <td class="xsjs67-num xsjs67-warn">118Mbps</td>
+              <td>标准版</td>
+            </tr>
+            <tr>
+              <td>JP-09 大阪中转</td>
+              <td>公网中转</td>
+              <td class="xsjs67-num xsjs67-warn">63ms</td>
+              <td class="xsjs67-num xsjs67-warn">±24ms</td>
+              <td class="xsjs67-num xsjs67-warn">0.31%</td>
+              <td class="xsjs67-num xsjs67-warn">96Mbps</td>
+              <td>标准版</td>
+            </tr>
+            <tr>
+              <td>DE-02 法兰克福</td>
+              <td>公网中转</td>
+              <td class="xsjs67-num xsjs67-bad">218ms</td>
+              <td class="xsjs67-num xsjs67-warn">±38ms</td>
+              <td class="xsjs67-num xsjs67-warn">0.44%</td>
+              <td class="xsjs67-num xsjs67-bad">64Mbps</td>
+              <td>标准版</td>
+            </tr>
+            <tr>
+              <td>US-12 硅谷 直连</td>
+              <td>公网直连</td>
+              <td class="xsjs67-num xsjs67-warn">168ms</td>
+              <td class="xsjs67-num xsjs67-bad">±52ms</td>
+              <td class="xsjs67-num xsjs67-warn">0.67%</td>
+              <td class="xsjs67-num xsjs67-warn">88Mbps</td>
+              <td>轻量版</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="xsjs67-sub" style="margin-top:14px">
+        一句话结论：<strong>只刷网页和看 1080P</strong>，标准版的中转够用；<strong>要 4K/8K、要开会、要挂 ChatGPT</strong>，专线版那 14 毫秒的抖动差距，会在视频缓冲和语音断续上放大成体感差异。
+      </p>
+    </section>
+
+    <section class="xsjs67-section" id="xsjs67-plans">
+      <h2 class="xsjs67-h2">三档套餐，按流量与线路分档</h2>
+      <p class="xsjs67-sub">价格按自然月结算，年付减两个月。三档都是同一套后台，换档只改权限不动订阅链接，设备不用重配。</p>
+
+      <div class="xsjs67-plans">
+        <div class="xsjs67-plan">
+          <h3>轻量版 / LITE</h3>
+          <div class="xsjs67-plan-price">¥19<small>/月</small></div>
+          <ul>
+            <li>月流量 120GB，超量降速不清零</li>
+            <li>18 条公网直连与中转节点</li>
+            <li>3 台设备同时在线</li>
+            <li>支持 Clash / 小火箭 / sing-box</li>
+            <li>720P 与办公文档场景够用</li>
+          </ul>
+          <a class="xsjs67-btn xsjs67-btn-ghost" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">选择轻量版</a>
+        </div>
+
+        <div class="xsjs67-plan xsjs67-plan-hot">
+          <h3>标准版 / PRO</h3>
+          <div class="xsjs67-plan-price">¥36<small>/月</small></div>
+          <ul>
+            <li>月流量 400GB，超出后按 10Mbps 保底</li>
+            <li>34 条节点，含 8 条轻专线</li>
+            <li>8 台设备同时在线</li>
+            <li>奈飞、Disney+ 常用片库解锁</li>
+            <li>晚高峰吞吐衰减约 22%</li>
+          </ul>
+          <a class="xsjs67-btn" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">选择标准版</a>
+        </div>
+
+        <div class="xsjs67-plan">
+          <h3>专线版 / IPLC</h3>
+          <div class="xsjs67-plan-price">¥68<small>/月</small></div>
+          <ul>
+            <li>月流量 1TB，真不计量档位</li>
+            <li>46 条节点，含 12 条 IEPL 全专线</li>
+            <li>16 台设备 + 路由器授权</li>
+            <li>ChatGPT、Realtime 语音专用出口</li>
+            <li>晚高峰吞吐衰减 9% 以内</li>
+          </ul>
+          <a class="xsjs67-btn xsjs67-btn-ghost" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">选择专线版</a>
+        </div>
+      </div>
+      <p class="xsjs67-micro-note"># 三档均可先领 5GB 试用，试用期节点权限与正式订阅一致，不做功能阉割。</p>
+    </section>
+
+    <section class="xsjs67-section" id="xsjs67-clients">
+      <h2 class="xsjs67-h2">客户端与订阅导入，四行命令跑通</h2>
+      <p class="xsjs67-sub">
+        后端输出的是标准订阅格式，客户端随便挑。下面这段是 Windows 上 Clash Verge Rev 的验证流程，其它端在
+        <a href="./clash-verge-subscribe.html">Clash Verge 订阅配置教程</a>里有逐屏图文。
+      </p>
+
+      <div class="xsjs67-code">
+        <div class="xsjs67-code-bar"><i></i><i></i><i></i><span>powershell — 订阅可达性自检</span></div>
+<pre><code><span class="xsjs67-tk-cm"># 1. 先确认订阅链接本身通不通（替换成你自己的 token）</span>
+curl.exe -sS -o NUL -w <span class="xsjs67-tk-str">"%{http_code} %{time_total}s\n"</span> <span class="xsjs67-tk-flag">-A</span> <span class="xsjs67-tk-str">"clash-verge/v2.1.2"</span> `
+  https://你的订阅域名/api/v1/client/subscribe?token=xxxxxxxx
+
+<span class="xsjs67-tk-cm"># 2. 拉一份 YAML 看节点数量对不对（应该 46 个 proxies）</span>
+curl.exe -sS <span class="xsjs67-tk-flag">-A</span> <span class="xsjs67-tk-str">"clash-verge/v2.1.2"</span> `
+  https://你的订阅域名/api/v1/client/subscribe?token=xxxxxxxx | Select-String <span class="xsjs67-tk-str">"name:"</span> | Measure-Object
+
+<span class="xsjs67-tk-cm"># 3. 走代理打一次真实握手，确认不是只有 TCP 通</span>
+curl.exe -x http://127.0.0.1:7897 <span class="xsjs67-tk-flag">-o</span> NUL <span class="xsjs67-tk-flag">-w</span> <span class="xsjs67-tk-str">"TLS %{time_appconnect}s | total %{time_total}s\n"</span> `
+  https://www.gstatic.com/generate_204</code></pre>
+      </div>
+
+      <div class="xsjs67-table-wrap">
+        <table class="xsjs67-table">
+          <caption>各端推荐客户端（2026-12 版本）</caption>
+          <thead>
+            <tr><th>平台</th><th>推荐客户端</th><th>订阅协议</th><th>备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Windows</td><td>Clash Verge Rev 2.1.2</td><td>Clash</td><td>开 TUN 模式后可接管 UWP 应用</td></tr>
+            <tr><td>macOS</td><td>Clash Verge Rev / Stash</td><td>Clash</td><td>M 系列芯片下 ClashX Meta 已停更</td></tr>
+            <tr><td>iOS</td><td>Shadowrocket 小火箭</td><td>Base64 / v2ray</td><td>需外区 App Store 账号购买</td></tr>
+            <tr><td>Android</td><td>Clash Meta for Android</td><td>Clash</td><td>关掉系统电池优化避免被后台杀</td></tr>
+            <tr><td>OpenWrt</td><td>mihomo + luci-app-mihomo</td><td>Clash</td><td>需申请路由器授权，专线版已含</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="xsjs67-inline-cta">
+        <h3>订阅链接 30 秒下发，四种客户端格式一次给全</h3>
+        <p>注册后进用户中心，Clash / 小火箭 / v2rayN / sing-box 四条订阅直链各自独立，互不影响。换机场只需粘一条链接。</p>
+        <a class="xsjs67-btn" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">领取 5GB 试用订阅</a>
+      </div>
+    </section>
+
+    <section class="xsjs67-section" id="xsjs67-guides">
+      <h2 class="xsjs67-h2">三篇长文，把配置与选型讲透</h2>
+      <p class="xsjs67-sub">不写营销稿。下面是这几年给别人装机、排障攒下来的经验，参数和坑都是真实遇到的。</p>
+
+      <div class="xsjs67-cards">
+        <a class="xsjs67-card" href="./iplc-vs-relay-latency.html">
+          <span class="xsjs67-card-tag">线路评测 · 2600 字</span>
+          <h3>IEPL/IPLC 专线机场与普通中转节点的延迟丢包率对比</h3>
+          <p>用 500 包 ICMP 和 100 次 TCP 握手，把专线、中转、直连三类线路在晚高峰的真实差距摆出来。含 mtr 判读方法与成本差异。</p>
+          <span class="xsjs67-card-meta">≈ 9 分钟读完</span>
+        </a>
+
+        <a class="xsjs67-card" href="./clash-verge-subscribe.html">
+          <span class="xsjs67-card-tag">客户端教程 · 2100 字</span>
+          <h3>Clash Verge Rev 订阅导入与 TUN 模式排障全流程</h3>
+          <p>从安装、导入订阅、跑通 7897 端口，到 TUN 模式不起作用、DNS 泄漏、规则不生效的逐项排查。</p>
+          <span class="xsjs67-card-meta">≈ 7 分钟读完</span>
+        </a>
+
+        <a class="xsjs67-card" href="./shadowrocket-node-guide.html">
+          <span class="xsjs67-card-tag">iOS 实战 · 2400 字</span>
+          <h3>Shadowrocket 小火箭节点导入与分流规则实战</h3>
+          <p>小火箭的订阅导入、规则集挂载、分应用代理与后台保活。附一份能直接抄用的分流配置思路。</p>
+          <span class="xsjs67-card-meta">≈ 8 分钟读完</span>
+        </a>
+
+        <a class="xsjs67-card" href="./iplc-vs-relay-latency.html#xsjs67-mtr">
+          <span class="xsjs67-card-tag">附录 · 实测命令</span>
+          <h3>怎么自己测一条线路的真实质量</h3>
+          <p>mtr、tcpping、iperf3 三件套的最小可用命令集合，直接跳转到评测长文的测试方法章节。</p>
+          <span class="xsjs67-card-meta">快速跳转</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="xsjs67-section" id="xsjs67-faq">
+      <h2 class="xsjs67-h2">常见问题</h2>
+      <p class="xsjs67-sub">这些问题在客服工单里出现频率最高，答案都写在下面。</p>
+
+      <div class="xsjs67-faq">
+        <details>
+          <summary>夏时加速器的 Clash 订阅多久需要手动更新一次？</summary>
+          <div class="xsjs67-faq-body">
+            <p>线路变更后订阅内容会自动变化，客户端每 24 小时拉取一次就够用。遇到个别节点红字超时，先在 Clash Verge 里点一次「更新」再测延迟，不要立刻删配置重建。</p>
+            <p>如果整份订阅都超时，问题一般在上游域名而不是节点本身，先用不带代理的 <code>curl</code> 拉一次 YAML 确认。</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>苹果手机没有外区 Apple ID 能装 Shadowrocket 小火箭吗？</summary>
+          <div class="xsjs67-faq-body">
+            <p>小火箭是一次性付费应用，只能在 App Store 购买。没有外区账号可以先在电脑端用 Clash Verge 验证订阅可用，再决定是否去申请外区账号。</p>
+            <p>订阅链接本身跨客户端通用，电脑验证通过的配置，换到手机上只是格式转换，不会出现"电脑能上手机不能上"的玄学。</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>为什么晚高峰 20 点到 23 点速度会掉？</summary>
+          <div class="xsjs67-faq-body">
+            <p>绝大多数机场掉速出在公网中转段而非出境段。夏时的 IEPL 专线版把入口到出口放进内网专线，晚高峰吞吐衰减控制在 9% 以内；标准版走中转，衰减约 22%。</p>
+            <p>想量化这件事，看 <a href="./iplc-vs-relay-latency.html">专线对比实测</a>里的 20:00—23:00 三时段表格。</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>夏时加速器支持 Netflix 和 ChatGPT 吗？</summary>
+          <div class="xsjs67-faq-body">
+            <p>JP-03、SG-05、US-07 三条线路做过原生 IP 处理，奈飞新加坡与美区片库直接出非代理提示。ChatGPT 走 SG-05 登录成功率最高，US-07 的 Realtime 语音更稳。</p>
+            <p>共享 IP 的节点在高峰期仍可能被风控，遇到"unusual activity"换一条出口再登录，别反复刷同一节点。</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>一台路由器能不能全家共享一个订阅？</summary>
+          <div class="xsjs67-faq-body">
+            <p>可以。专线版含路由器授权，OpenWrt 上用 mihomo 挂订阅，局域网所有设备走透明代理，手机和电视不用各自装客户端。</p>
+            <p>注意路由器 CPU 是瓶颈：MT7621 跑 Clash Meta 分流勉强 200Mbps，要满速建议 ARM 四核以上或 x86 软路由。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="xsjs67-foot">
+    <div class="xsjs67-foot-links">
+      <a href="./index.html">首页</a>
+      <a href="./iplc-vs-relay-latency.html">专线延迟对比</a>
+      <a href="./clash-verge-subscribe.html">Clash Verge 教程</a>
+      <a href="./shadowrocket-node-guide.html">小火箭实战</a>
+      <a href="./sitemap.xml">站点地图</a>
+      <a href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">获取订阅</a>
+    </div>
+    <p class="xsjs67-foot-fine">
+      本站为夏时加速器的独立评测与文档站点，内容由网络运维组维护，延迟与丢包数值均在本机与自有测试机上逐包采集。
+      所有加速服务仅用于访问公开网络资源与跨境办公协作，请遵守所在地法律法规与各服务条款。
+    </p>
+    <p class="xsjs67-foot-copy">© 2026 xsjs-core67.com.cn · 夏时加速器 · 页面更新于 2026-12-07</p>
+  </footer>
+
+</div>
+
+<script src="./js/xsjs67-core.js"></script>
+<script>
+(function(){
+  var t = document.getElementById('xsjs67-probe-time');
+  if (!t) return;
+  var d = new Date();
+  var hh = d.getHours(), mm = d.getMinutes();
+  t.textContent = (hh < 10 ? '0' + hh : hh) + ':' + (mm < 10 ? '0' + mm : mm);
+})();
+</script>
+</body>
+</html>

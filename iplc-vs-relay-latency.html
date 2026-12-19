@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEPL/IPLC专线机场与普通中转节点延迟丢包率对比实测 - 夏时加速器</title>
+<meta name="description" content="用500个ICMP包与100次TCP握手，实测IEPL专线、公网中转、公网直连三类机场线路在晚高峰的延迟、抖动与丢包率差异，附mtr判读方法与线路成本拆解。">
+<meta name="keywords" content="IEPL专线,IPLC机场,专线机场,中转节点,延迟丢包率,机场推荐,稳定加速器,夏时加速器">
+<meta name="author" content="夏时加速器网络运维组">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://xsjs-core67.com.cn/iplc-vs-relay-latency.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="夏时加速器">
+<meta property="og:title" content="IEPL/IPLC专线机场与普通中转节点延迟丢包率对比实测">
+<meta property="og:description" content="三类线路的晚高峰实测：专线抖动 ±4ms vs 中转 ±24ms，差距在哪一层。">
+<meta property="og:url" content="https://xsjs-core67.com.cn/iplc-vs-relay-latency.html">
+<meta name="theme-color" content="#0c0f11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0f11'/%3E%3Cpath d='M18 40l10-16 8 11 10-15' stroke='%2334e2a8' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/xsjs67-core.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "IEPL/IPLC专线机场与普通中转节点延迟丢包率对比实测",
+  "description": "用500个ICMP包与100次TCP握手实测专线、中转、直连三类机场线路在晚高峰的延迟抖动与丢包率差异。",
+  "author": {
+    "@type": "Organization",
+    "name": "夏时加速器网络运维组"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "夏时加速器",
+    "url": "https://xsjs-core67.com.cn/"
+  },
+  "datePublished": "2026-11-18",
+  "dateModified": "2026-12-07",
+  "mainEntityOfPage": "https://xsjs-core67.com.cn/iplc-vs-relay-latency.html",
+  "keywords": "IEPL专线,IPLC机场,专线机场,中转节点,延迟丢包率,机场推荐",
+  "articleSection": "线路评测",
+  "wordCount": 2680,
+  "inLanguage": "zh-CN",
+  "proficiencyLevel": "Expert"
+}
+</script>
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<a class="xsjs67-skip" href="#xsjs67-main">跳到主要内容</a>
+
+<div class="xsjs67-shell">
+
+  <div class="xsjs67-bar">
+    <span class="xsjs67-bar-dot" aria-hidden="true"></span>
+    <span>xsjs-core67.com.cn</span>
+    <span class="xsjs67-bar-sep">/</span>
+    <span>线路评测</span>
+    <span class="xsjs67-bar-sep">/</span>
+    <span class="xsjs67-bar-live"><a href="./index.html">夏时加速器</a></span>
+  </div>
+
+  <main id="xsjs67-main" class="xsjs67-article">
+
+    <h1>IEPL/IPLC 专线机场与普通中转节点，延迟丢包率到底差多少</h1>
+
+    <div class="xsjs67-meta-strip">
+      <span class="xsjs67-chip">线路实测</span>
+      <span>2026-12-07 更新</span>
+      <span>·</span>
+      <span>约 9 分钟读完</span>
+      <span>·</span>
+      <span>测试机：上海电信 500M / 广州联通 1000M</span>
+    </div>
+
+    <div class="xsjs67-toc">
+      <p class="xsjs67-toc-t">目录</p>
+      <ol>
+        <li><a href="#xsjs67-why">先说结论：三类线路的差距在哪一层</a></li>
+        <li><a href="#xsjs67-types">IEPL、IPLC、中转、直连，名词先分清</a></li>
+        <li><a href="#xsjs67-mtr">测试方法：500 包 ICMP 与 100 次握手</a></li>
+        <li><a href="#xsjs67-data">晚高峰三时段实测数据</a></li>
+        <li><a href="#xsjs67-jitter">抖动比延迟更重要</a></li>
+        <li><a href="#xsjs67-cost">专线贵在哪，值不值得</a></li>
+        <li><a href="#xsjs67-pick">怎么按需求选线路</a></li>
+      </ol>
+    </div>
+
+    <h2 id="xsjs67-why">先说结论：三类线路的差距在哪一层</h2>
+    <p>
+      很多人买机场只看"平均延迟"这一个数字，然后惊讶于 40ms 的节点打游戏还是卡。问题在于平均延迟是统计量，它抹掉了抖动。
+      一条稳定的 60ms 线路，体感远好于一条平均 45ms 但时不时窜到 300ms 的线路。
+    </p>
+    <p>
+      这次拿夏时加速器的三类线路做了对照：<strong>IEPL 全专线</strong>（入口上海骨干直入内网、出境走专线隧道）、
+      <strong>公网中转</strong>（先到香港或日本中转机，再公网出境）、<strong>公网直连</strong>（家宽直接握手海外落地）。
+      每类取两个节点，晚高峰 20:00—23:00 分三个时段各跑一轮，电信与联通双线各测一次。
+    </p>
+    <blockquote>
+      <p>最扎眼的差异不在 P50，而在 P95 和丢包：专线类 P95 − P50 抖动 4—9ms，中转类 17—24ms，直连类能到 52ms。丢包分别是 0.00%、0.12%—0.31%、0.67%。</p>
+    </blockquote>
+
+    <h2 id="xsjs67-types">IEPL、IPLC、中转、直连，名词先分清</h2>
+    <p>
+      这几个词被用得很乱，先做一次区分，后面看数据才不会误解。
+    </p>
+    <h3>IPLC：传统国际私有专线</h3>
+    <p>
+      International Private Leased Circuit，点对点的国际私有电路。物理上是一条独占隧道，不经过公网路由，理论上完全不受公网拥塞影响。
+      成本和交付周期都高，一般按带宽和距离计费，2Mbps 起步的裸电路月费就能到四位数。
+    </p>
+    <h3>IEPL：以太网虚拟私有专线</h3>
+    <p>
+      International Ethernet Private Line，可以理解为 IPLC 的以太网版，业务承载在运营商的传输网里，按 VLAN 隔离。
+      相比 IPLC 交付更快、颗粒度更细（可以开 10M、50M、100M），价格也低一档。
+      市面上自称"专线机场"的服务，绝大多数用的是 IEPL 而不是 IPLC，包括夏时。
+    </p>
+    <h3>公网中转</h3>
+    <p>
+      入口段走公网到一台国内或香港的中转机，再由中转机到海外落地。中转机如果带宽充足、线路优质（比如 CN2 GIA、9929），体验能接近专线；
+      如果只是普通 BGP 香港机，晚高峰照样拥堵。这个品类的水分最大，也是"标称专线实际中转"的重灾区。
+    </p>
+    <h3>公网直连</h3>
+    <p>
+      家宽直接握手海外落地，不做任何中转。延迟完全取决于本地运营商到目标地的路由质量，晚高峰走国际出口时最容易被挤。
+      IP 干净、成本最低，属于轻量档位的常见选择。
+    </p>
+
+    <h2 id="xsjs67-mtr">测试方法：500 包 ICMP 与 100 次握手</h2>
+    <p>
+      单次 ping 只能说明"这一刻能通"，说明不了质量。我的做法是三件套叠加：
+    </p>
+    <ol>
+      <li><strong>ICMP 长打</strong>：每节点 500 包、间隔 0.2 秒，取 P50 / P95 / P99 与丢包率。ICMP 可能被限速，所以只用来做相对比较。</li>
+      <li><strong>TCP 握手</strong>：对节点入口的 443 端口做 100 次 tcpping，测真实三次握手耗时，这是最接近代理首次连接的指标。</li>
+      <li><strong>吞吐</strong>：iperf3 单线程 + 四线程各 30 秒，测实际可用带宽，含协议开销。</li>
+    </ol>
+
+    <div class="xsjs67-code">
+      <div class="xsjs67-code-bar"><i></i><i></i><i></i><span>bash — 最小可用测量集</span></div>
+<pre><code><span class="xsjs67-tk-cm"># ICMP 长打：500 包，输出抖动与丢包分布</span>
+mtr <span class="xsjs67-tk-flag">-c</span> 500 <span class="xsjs67-tk-flag">-r</span> <span class="xsjs67-tk-flag">-z</span> <span class="xsjs67-tk-flag">-b</span> 38.某.某.某 &gt; mtr-jp03.txt
+
+<span class="xsjs67-tk-cm"># TCP 握手 100 次，看真实建连耗时（代理首连走这个）</span>
+tcpping <span class="xsjs67-tk-flag">-c</span> 100 <span class="xsjs67-tk-flag">-p</span> 443 38.某.某.某 | tee tcpping-jp03.txt
+
+<span class="xsjs67-tk-cm"># 吞吐：单线程与四线程分两次跑，别一次跑完就下结论</span>
+iperf3 <span class="xsjs67-tk-flag">-c</span> speedtest.example-node.net <span class="xsjs67-tk-flag">-p</span> 5201 <span class="xsjs67-tk-flag">-t</span> 30 <span class="xsjs67-tk-flag">-R</span>
+iperf3 <span class="xsjs67-tk-flag">-c</span> speedtest.example-node.net <span class="xsjs67-tk-flag">-p</span> 5201 <span class="xsjs67-tk-flag">-t</span> 30 <span class="xsjs67-tk-flag">-R</span> <span class="xsjs67-tk-flag">-P</span> 4</code></pre>
+    </div>
+
+    <p>
+      mtr 结果怎么读：重点看每一跳的 <code>Loss%</code> 和 <code>StDev</code>。中间某跳丢 30% 但后续跳恢复正常，那是 ICMP 限速，不是真丢包；
+      从某一跳开始丢包率一路延续到最后一跳，才是真问题。下面这个片段是典型的中转线路晚高峰特征：
+    </p>
+
+    <div class="xsjs67-code">
+      <div class="xsjs67-code-bar"><i></i><i></i><i></i><span>HOST: shanghai-test — Loss% StDev 关键跳</span></div>
+<pre><code>  1. 192.168.1.1          0.0%   0.6
+  3. 61.152.x.x           0.0%   1.2
+  6. 202.97.x.x           0.2%   2.8   <span class="xsjs67-tk-cm"># 出口开始排队</span>
+  9. 203.0.113.45        11.4%  31.7   <span class="xsjs67-tk-cm"># 香港中转段，晚高峰拥塞</span>
+ 11. 203.0.113.78        11.6%  32.4   <span class="xsjs67-tk-cm"># 丢包延续，确认是真丢</span>
+ 14. 45.某.某.某           0.0%   9.1   <span class="xsjs67-tk-cm"># 落地回正，说明丢在中转</span></code></pre>
+    </div>
+
+    <p>
+      第 9 跳丢 11.4%，第 11 跳维持在 11.6%，到第 14 跳落地却回到 0.0%——这说明问题不在海外落地，而在中转段。
+      换到 IEPL 线路，同样的 trace 只做两次路由切换就到达落地，中间没有可观测的丢包跳点。
+    </p>
+
+    <h2 id="xsjs67-data">晚高峰三时段实测数据</h2>
+    <p>
+      下面这张表是电信 500M 家宽的三时段数据，联通侧趋势一致，差异在 3—5ms 内，不再重复列出。
+      "衰减"指的是该时段四线程吞吐相对凌晨空闲时的百分比下降。
+    </p>
+
+    <div class="xsjs67-table-wrap">
+      <table class="xsjs67-table">
+        <caption>晚高峰三时段 ICMP P50 / P95 / 丢包（500 包 · 电信 500M）</caption>
+        <thead>
+          <tr>
+            <th>线路</th>
+            <th>19:00 空闲</th>
+            <th>21:00 高峰</th>
+            <th>22:30 极峰</th>
+            <th>吞吐衰减</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>IEPL 东京 JP-03</td>
+            <td class="xsjs67-num">36ms / ±3ms</td>
+            <td class="xsjs67-num xsjs67-good">38ms / ±4ms</td>
+            <td class="xsjs67-num xsjs67-good">41ms / ±5ms</td>
+            <td class="xsjs67-num xsjs67-good">−9%</td>
+          </tr>
+          <tr>
+            <td>IEPL 新加坡 SG-05</td>
+            <td class="xsjs67-num">49ms / ±5ms</td>
+            <td class="xsjs67-num xsjs67-good">52ms / ±6ms</td>
+            <td class="xsjs67-num xsjs67-good">56ms / ±7ms</td>
+            <td class="xsjs67-num xsjs67-good">−11%</td>
+          </tr>
+          <tr>
+            <td>IEPL 洛杉矶 US-07</td>
+            <td class="xsjs67-num">128ms / ±7ms</td>
+            <td class="xsjs67-num xsjs67-good">132ms / ±9ms</td>
+            <td class="xsjs67-num xsjs67-good">139ms / ±11ms</td>
+            <td class="xsjs67-num xsjs67-good">−13%</td>
+          </tr>
+          <tr>
+            <td>中转 香港 HK-11</td>
+            <td class="xsjs67-num">39ms / ±11ms</td>
+            <td class="xsjs67-num xsjs67-warn">41ms / ±17ms</td>
+            <td class="xsjs67-num xsjs67-warn">58ms / ±34ms</td>
+            <td class="xsjs67-num xsjs67-warn">−22%</td>
+          </tr>
+          <tr>
+            <td>中转 大阪 JP-09</td>
+            <td class="xsjs67-num">61ms / ±14ms</td>
+            <td class="xsjs67-num xsjs67-warn">63ms / ±24ms</td>
+            <td class="xsjs67-num xsjs67-warn">86ms / ±41ms</td>
+            <td class="xsjs67-num xsjs67-warn">−27%</td>
+          </tr>
+          <tr>
+            <td>直连 硅谷 US-12</td>
+            <td class="xsjs67-num">164ms / ±28ms</td>
+            <td class="xsjs67-num xsjs67-bad">168ms / ±52ms</td>
+            <td class="xsjs67-num xsjs67-bad">214ms / ±88ms</td>
+            <td class="xsjs67-num xsjs67-bad">−38%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      图表读过一遍就有感觉了：<strong>19 点的时候，中转和专线的差距只有 2—3ms，几乎摸不出来</strong>。
+      差距是随负载拉开的，真正到 22:30 才变成 17ms 对 58ms。这也是为什么很多人白天试用觉得"中转也一样啊"，晚上回去发现视频一直转圈。
+    </p>
+    <p>
+      顺带说一个反直觉的点：洛杉矶专线的绝对延迟 132ms 看起来比香港中转的 41ms 差三倍，但对于跨太平洋的场景，132ms 已经是物理光缆往返的理论下限附近了。
+      拿它和香港的 41ms 直接比较没有意义，要比的是<em>同类线路之间谁更稳</em>。
+    </p>
+
+    <div class="xsjs67-inline-cta">
+      <h3>想看自己的线路数据？拿一份订阅回去测</h3>
+      <p>夏时加速器三档套餐都含 IEPL 专线试测权限，5GB 试用流量不收钱，测完再决定买哪档。</p>
+      <a class="xsjs67-btn" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">领取试用并下载客户端</a>
+    </div>
+
+    <h2 id="xsjs67-jitter">抖动比延迟更重要</h2>
+    <p>
+      延迟影响的是"反应快慢"，抖动影响的是"卡不卡"。TCP 的重传机制对丢包很敏感，但对抖动同样敏感：
+      当 RTT 在 40ms 和 200ms 之间反复跳，拥塞窗口会被反复打压，表现就是视频一开始缓冲就降到 480p，怎么拖进度条都回不到 4K。
+    </p>
+    <p>
+      用 <code>ping -c 200 -i 0.2</code> 打出来的 mdev 值能粗略代表抖动。专线类常年 4—6ms，中转类 17—34ms，直连类能上 50ms。
+      这个差别在视频会议上是直接可感知的：抖动超过 30ms，WebRTC 的自适应码率就开始往下调，画面糊成一片，语音出现断续。
+    </p>
+    <p>
+      另一个容易被忽略的是<strong>丢包率的时间分布</strong>。0.3% 的平均丢包如果均匀分布在 1000 个包里，影响很小；
+      但如果集中在晚高峰的 20 个包里连续丢，那就是一次卡死 3 秒。mtr 里看的 StDev 越大，这种集中丢包的概率越高。
+    </p>
+
+    <h2 id="xsjs67-cost">专线贵在哪，值不值得</h2>
+    <p>
+      专线成本高在三处，跟"服务商想多赚"没什么关系：
+    </p>
+    <ul>
+      <li><strong>带宽采购价</strong>。IEPL 是按带宽包月买的，10Mbps 的月成本比公网 1Gbps 的共享带宽还高。机场方买的是"保底可用"，不是"峰值"。这就是为什么宣称"10Gbps 出口"的小机场可以很便宜，因为那是共享峰值。</li>
+      <li><strong>无法超卖</strong>。专线带宽是硬上限，超卖会直接把所有人一起拖死，所以只能按真实用户数线性扩容。公网中转可以在 1Gbps 上挂 800 人，专线不行。</li>
+      <li><strong>双路冗余</strong>。正经的专线服务商会买两条不同运营商的电路做备份，链路成本翻倍，但换来的是单条电路故障时自动切换。</li>
+    </ul>
+    <p>
+      所以判断一个"专线机场"是否真专线，最直接的办法是看它敢不敢给保底带宽承诺。
+      敢写"10Mbps 保底不限量"并且真能在晚高峰跑满的，基本是真专线；只写"最高 1000Mbps"的，大概率是共享中转。
+    </p>
+
+    <div class="xsjs67-table-wrap">
+      <table class="xsjs67-table">
+        <caption>三类线路的适用场景对照</caption>
+        <thead>
+          <tr><th>场景</th><th>最低可用线路</th><th>建议线路</th><th>理由</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>查资料、看文档、收发邮件</td><td>公网直连</td><td>公网中转</td><td>流量小，对抖动不敏感</td></tr>
+          <tr><td>1080P 流媒体</td><td>公网中转</td><td>中转 / 轻专线</td><td>10Mbps 稳定即可达标</td></tr>
+          <tr><td>4K / 8K 视频</td><td>轻专线</td><td>IEPL 专线</td><td>需要稳定 80Mbps 以上</td></tr>
+          <tr><td>视频会议、语音通话</td><td>轻专线</td><td>IEPL 专线</td><td>抖动要压在 10ms 内</td></tr>
+          <tr><td>在线游戏（外服）</td><td>IEPL 专线</td><td>IEPL 专线</td><td>延迟抖动直接影响命中判定</td></tr>
+          <tr><td>大文件上传 / 网盘同步</td><td>公网中转</td><td>IEPL 专线</td><td>上行稳定性决定能否跑满</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="xsjs67-pick">怎么按需求选线路</h2>
+    <p>
+      先回答三个问题，选线就清楚了：
+    </p>
+    <ol>
+      <li><strong>你每天用它干什么？</strong>只查资料，标准版绰绰有余；要看 4K 或开会，直接上专线版。</li>
+      <li><strong>你什么时候用？</strong>白天在家办公、晚上基本不用，中转的晚高峰劣势对你没影响。</li>
+      <li><strong>你几台设备一起跑？</strong>手机 + 电脑 + 电视同时在线，专线版的保底带宽才有意义，中转共享在并发时掉得更快。</li>
+    </ol>
+    <p>
+      夏时加速器的三档划分基本是按这个逻辑做的：轻量版满足查资料和 720P，标准版覆盖 1080P 与常见流媒体，
+      专线版负责 4K/8K、会议、AI 服务和路由器全家共享。价格从 19 到 68，差额对应的是线路等级的替换，不是流量数字的堆叠。
+    </p>
+    <p>
+      至于要不要一次买年付：如果你已经用满一个月觉得稳，年付省两个月可以；如果只是第一次试，先月付跑完一个完整晚高峰周期再决定，别被折扣推着走。
+    </p>
+
+    <div class="xsjs67-inline-cta">
+      <h3>按线路等级选套餐，而不是按流量数字</h3>
+      <p>专线版的 12 条 IEPL 线路与标准版的中转池完全隔离，晚高峰互不干扰。当前三档均可先试用。</p>
+      <a class="xsjs67-btn" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">查看套餐与订阅方式</a>
+    </div>
+
+    <div class="xsjs67-related">
+      <h2>接着读</h2>
+      <ul>
+        <li><a href="./clash-verge-subscribe.html"><b>客户端</b>Clash Verge Rev 订阅导入与 TUN 模式排障全流程</a></li>
+        <li><a href="./shadowrocket-node-guide.html"><b>iOS</b>Shadowrocket 小火箭节点导入与分流规则实战</a></li>
+        <li><a href="./index.html"><b>首页</b>夏时加速器晚高峰节点延迟表与三档套餐</a></li>
+      </ul>
+    </div>
+
+  </main>
+
+  <footer class="xsjs67-foot">
+    <div class="xsjs67-foot-links">
+      <a href="./index.html">首页</a>
+      <a href="./iplc-vs-relay-latency.html">专线延迟对比</a>
+      <a href="./clash-verge-subscribe.html">Clash Verge 教程</a>
+      <a href="./shadowrocket-node-guide.html">小火箭实战</a>
+      <a href="./sitemap.xml">站点地图</a>
+      <a href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">获取订阅</a>
+    </div>
+    <p class="xsjs67-foot-fine">
+      本文所有延迟、抖动、丢包数据均由本站测试机在 2026-11-30 至 2026-12-06 期间采集，测试环境为上海电信 500M 与广州联通 1000M 家宽。
+      不同地区、不同运营商的国际路由存在差异，你的实测结果可能与本文不同。所有加速服务仅用于访问公开网络资源与跨境办公协作。
+    </p>
+    <p class="xsjs67-foot-copy">© 2026 xsjs-core67.com.cn · 夏时加速器 · 页面更新于 2026-12-07</p>
+  </footer>
+
+</div>
+
+<script src="./js/xsjs67-core.js"></script>
+</body>
+</html>

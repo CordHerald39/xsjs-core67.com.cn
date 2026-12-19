@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadowrocket小火箭节点导入与分流规则实战(iOS) - 夏时加速器</title>
+<meta name="description" content="Shadowrocket 小火箭节点订阅导入、分流规则集挂载、分应用代理与后台保活实战。含 Base64 订阅转换、规则优先级、耗电与断连排查，附夏时加速器小火箭节点获取方式。">
+<meta name="keywords" content="Shadowrocket小火箭节点,小火箭订阅,iOS加速器,分流规则,机场推荐,Clash节点订阅,夏时加速器">
+<meta name="author" content="夏时加速器网络运维组">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://xsjs-core67.com.cn/shadowrocket-node-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="夏时加速器">
+<meta property="og:title" content="Shadowrocket小火箭节点导入与分流规则实战">
+<meta property="og:description" content="从订阅导入到规则集挂载，再到后台掉线的排查路径，iOS 端完整实操。">
+<meta property="og:url" content="https://xsjs-core67.com.cn/shadowrocket-node-guide.html">
+<meta name="theme-color" content="#0c0f11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230c0f11'/%3E%3Cpath d='M18 40l10-16 8 11 10-15' stroke='%2334e2a8' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/xsjs67-core.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Shadowrocket小火箭节点导入与分流规则实战",
+  "description": "iOS 端 Shadowrocket 订阅导入、分流规则集、分应用代理与后台保活的完整实操流程。",
+  "author": { "@type": "Organization", "name": "夏时加速器网络运维组" },
+  "publisher": { "@type": "Organization", "name": "夏时加速器", "url": "https://xsjs-core67.com.cn/" },
+  "datePublished": "2026-12-02",
+  "dateModified": "2026-12-07",
+  "mainEntityOfPage": "https://xsjs-core67.com.cn/shadowrocket-node-guide.html",
+  "keywords": "Shadowrocket小火箭节点,小火箭订阅,分流规则,iOS加速器",
+  "articleSection": "iOS 实战",
+  "wordCount": 2420,
+  "inLanguage": "zh-CN",
+  "proficiencyLevel": "Expert"
+}
+</script>
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<a class="xsjs67-skip" href="#xsjs67-main">跳到主要内容</a>
+
+<div class="xsjs67-shell">
+
+  <div class="xsjs67-bar">
+    <span class="xsjs67-bar-dot" aria-hidden="true"></span>
+    <span>xsjs-core67.com.cn</span>
+    <span class="xsjs67-bar-sep">/</span>
+    <span>iOS 实战</span>
+    <span class="xsjs67-bar-sep">/</span>
+    <span class="xsjs67-bar-live"><a href="./index.html">夏时加速器</a></span>
+  </div>
+
+  <main id="xsjs67-main" class="xsjs67-article">
+
+    <h1>Shadowrocket 小火箭节点导入与分流规则，iOS 端全流程</h1>
+
+    <div class="xsjs67-meta-strip">
+      <span class="xsjs67-chip">iOS</span>
+      <span>2026-12-07 更新</span>
+      <span>·</span>
+      <span>约 8 分钟读完</span>
+      <span>·</span>
+      <span>适用 Shadowrocket 2.2.x / iOS 17—18</span>
+    </div>
+
+    <div class="xsjs67-toc">
+      <p class="xsjs67-toc-t">目录</p>
+      <ol>
+        <li><a href="#xsjs67-ready">开工前的账户与网络准备</a></li>
+        <li><a href="#xsjs67-sub">订阅导入的两种正确姿势</a></li>
+        <li><a href="#xsjs67-groups">节点分组与延迟测速</a></li>
+        <li><a href="#xsjs67-rules">分流规则：小火箭的核心价值</a></li>
+        <li><a href="#xsjs67-perapp">分应用代理，别一刀切</a></li>
+        <li><a href="#xsjs67-battery">耗电与后台保活</a></li>
+        <li><a href="#xsjs67-trouble">断连与超时排查</a></li>
+      </ol>
+    </div>
+
+    <h2 id="xsjs67-ready">开工前的账户与网络准备</h2>
+    <p>
+      Shadowrocket 是一次性付费的应用，没有免费版也没有国内区上架。这一点必须先说清楚，因为它是 iOS 端最大的门槛：
+      你需要一个非国区的 Apple ID 才能购买下载。
+    </p>
+    <p>
+      没有外区账号的用户，我的建议是先在电脑端用 <a href="./clash-verge-subscribe.html">Clash Verge 验证订阅</a>，
+      确认线路可用、确定套餐档位之后，再花时间处理 Apple ID 的事。顺序反过来的话，你可能会为一个用不上的套餐去折腾账号。
+    </p>
+    <p>
+      另外两件事：
+    </p>
+    <ul>
+      <li><strong>系统版本</strong>。iOS 17 之后小火箭的后台保活策略变过两次，保持 App 更新到 2.2.x，老版本在 iOS 18 上会有随机掉线。</li>
+      <li><strong>网络环境</strong>。导入订阅时建议先关掉其它 VPN 和公司 Wi-Fi 的网关代理，否则订阅可能拉到缓存页而不是配置文件。</li>
+    </ul>
+
+    <h2 id="xsjs67-sub">订阅导入的两种正确姿势</h2>
+    <p>
+      夏时加速器后台提供两条给小火箭用的链接：一条是 <code>Base64</code> 格式的普通订阅，一条是 <code>Shadowrocket 专用</code>直链。
+      两条都能用，但用途不同。
+    </p>
+
+    <h3>方式一：扫码或粘贴订阅链接（推荐）</h3>
+    <ol>
+      <li>打开小火箭，点右上角 <code>＋</code></li>
+      <li>类型选 <code>Subscribe</code>（订阅）</li>
+      <li>URL 一栏粘贴用户中心的 Shadowrocket 专用链接</li>
+      <li>备注填 <code>xsjs-core67</code>，点右上角「完成」</li>
+      <li>回到首页顶部，下拉刷新，等待节点列表出现</li>
+    </ol>
+    <p>
+      首次拉取会有 3—5 秒的等待，46 条节点的 Base64 解码需要一点时间。如果超过 15 秒还没有任何节点，
+      先检查链接末尾有没有被微信或笔记软件截断——这是最常见的失误。
+    </p>
+
+    <h3>方式二：订阅转配置文件</h3>
+    <p>
+      有些用户想要更彻底的控制，把小火箭当成完整的规则引擎用（挂远程规则集、自定义策略组）。
+      这时候用 <code>Base64</code> 那条订阅，配合 <code>.conf</code> 配置文件更合适。
+      小火箭的 conf 格式和 Clash 的 YAML 是两套语法，不能直接互换：
+    </p>
+
+    <div class="xsjs67-code">
+      <div class="xsjs67-code-bar"><i></i><i></i><i></i><span>小火箭 conf 结构（节选）</span></div>
+<pre><code><span class="xsjs67-tk-cm"># 代理段：由订阅自动生成，不用手写</span>
+[Proxy]
+<span class="xsjs67-tk-val">JP-03</span> = vmess, 38.某.某.某, 443, <span class="xsjs67-tk-key">username</span>=uuid-xxxx, <span class="xsjs67-tk-key">tls</span>=true, <span class="xsjs67-tk-key">ws</span>=true, <span class="xsjs67-tk-key">obfs</span>=none
+
+<span class="xsjs67-tk-cm"># 规则段：自上而下匹配，命中即停止</span>
+[Rule]
+<span class="xsjs67-tk-key">DOMAIN-SUFFIX</span>,openai.com,AI出口
+<span class="xsjs67-tk-key">DOMAIN-SUFFIX</span>,netflix.com,流媒体
+<span class="xsjs67-tk-key">IP-CIDR</span>,192.168.0.0/16,DIRECT
+<span class="xsjs67-tk-key">GEOIP</span>,CN,DIRECT
+<span class="xsjs67-tk-key">FINAL</span>,PROXY
+
+[URL Rewrite]
+<span class="xsjs67-tk-cm"># 按需添加，不要一次性堆太多，会拖慢首包</span></code></pre>
+    </div>
+
+    <p>
+      注意 <code>[Rule]</code> 段的顺序就是执行顺序。<code>GEOIP,CN,DIRECT</code> 放在 <code>FINAL</code> 之前是对的，
+      但如果把它放在 <code>DOMAIN-SUFFIX,openai.com</code> 之前，而 openai.com 恰好解析到国内 CDN，就会走直连，登录不上。
+    </p>
+
+    <div class="xsjs67-inline-cta">
+      <h3>小火箭专用订阅直链，46 条节点</h3>
+      <p>夏时加速器用户中心同时提供 Base64 与 Shadowrocket 专用链接，含流媒体、AI 服务独立分组。</p>
+      <a class="xsjs67-btn" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">获取小火箭节点订阅</a>
+    </div>
+
+    <h2 id="xsjs67-groups">节点分组与延迟测速</h2>
+    <p>
+      导入之后首页会是一长串节点。小火箭的策略组（Proxy Group）比 Clash 简陋一些，但够用。夏时的配置里通常预置三组：
+    </p>
+    <div class="xsjs67-table-wrap">
+      <table class="xsjs67-table">
+        <caption>推荐策略组划分</caption>
+        <thead>
+          <tr><th>策略组</th><th>类型</th><th>指向</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>节点选择</td><td>手动 select</td><td>全部节点</td><td>日常手选，稳定优先</td></tr>
+          <tr><td>流媒体</td><td>手动 select</td><td>JP-03 / SG-05 / US-07</td><td>奈飞、Disney+ 原生 IP</td></tr>
+          <tr><td>AI 出口</td><td>手动 select</td><td>SG-05 / US-07</td><td>ChatGPT、Claude 登录</td></tr>
+          <tr><td>自动测速</td><td>url-test</td><td>中转节点池</td><td>兜底，按 300 秒间隔择优</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      测速这一步有个细节值得说：小火箭的延迟测试走的是 TCP 握手，测出来的是"能不能连上"，
+      不代表实际速度。京东 41ms 的节点可能只有 20Mbps，日本 38ms 的专线能跑 186Mbps。
+      要判断速度必须实际下东西，比如在 Safari 里下载一个 200MB 的测试文件看曲线。
+    </p>
+    <p>
+      另外，别对全部 46 条节点做一次并发测速。小火箭的并发是 10，一次测完会打满 46 个连接，
+      部分服务商的风控会误判为异常行为。只测你常用的 5—8 条就够，其它让它们等着。
+    </p>
+
+    <h2 id="xsjs67-rules">分流规则：小火箭的核心价值</h2>
+    <p>
+      全局模式下所有流量都走代理，国内 App 变得很慢，还平白消耗流量。分流规则让"该走代理的走代理，该直连的直连"，
+      这是小火箭比 Clash 强也确实更折腾的地方。
+    </p>
+    <h3>规则优先级顺序</h3>
+    <p>
+      一套能长期用的规则，我的顺序是这样的：
+    </p>
+    <ol>
+      <li><strong>局域网白名单</strong>：<code>IP-CIDR,192.168.0.0/16,DIRECT</code>、<code>IP-CIDR,10.0.0.0/8,DIRECT</code>。路由器管理页、NAS、打印机不能走代理。</li>
+      <li><strong>需要代理的显式域名</strong>：<code>DOMAIN-SUFFIX,openai.com,AI出口</code> 这类，放在最前面保证命中。</li>
+      <li><strong>需要直连的显式域名</strong>：银行、政务、视频号、打车、外卖。<code>DOMAIN-SUFFIX,某银行域名,DIRECT</code>。</li>
+      <li><strong>远程规则集</strong>：挂一个社区维护的 GFWList 或 ACL4SSR 规则集，覆盖长尾。</li>
+      <li><strong>GEOIP 兜底</strong>：<code>GEOIP,CN,DIRECT</code>。</li>
+      <li><strong>FINAL</strong>：走代理。</li>
+    </ol>
+    <p>
+      第 2 步和第 3 步为什么要分开写而不是合并？因为语义不同。
+      第 2 步是"必须走代理否则不可用"，第 3 步是"必须直连否则会出错"。
+      中间的远程规则集只负责覆盖大多数情况，不该被它决定这两类特例。
+    </p>
+
+    <h3>挂远程规则集</h3>
+    <p>
+      小火箭支持从 URL 加载规则集。路径：配置 → 添加配置 → 编辑 → Rule → 右上角 <code>＋</code> → 选 <code>Rule Set</code>，
+      粘贴规则集地址。加载之后会显示条数，通常几千到几万条。
+    </p>
+    <p>
+      规则集不是越多越好。3 万条规则在 A12 芯片上每次匹配要几百微秒，单次请求感知不到，但页面里有 80 个并发请求时，
+      累积起来就是首屏慢 0.3 秒。够用就行，推荐选 5000 条以内的精简版。
+    </p>
+
+    <h2 id="xsjs67-perapp">分应用代理，别一刀切</h2>
+    <p>
+      小火箭有个 Clash 桌面版没有的好东西：<strong>Per-App Proxy</strong>。可以在 iOS 设置里指定哪些 App 走代理。
+    </p>
+    <p>
+      这个功能的价值在于解决"一个 App 冲突全家受影响"的问题。举例：
+      某些银行的 App 检测到代理会直接拒绝服务，而你又需要同时挂代理收海外邮件。
+      全局关代理不现实，用 Per-App 把银行 App 排除掉就行。
+    </p>
+    <p>
+      设置路径：iOS 设置 → Shadowrocket → 通知下方的「排除的 App」（或通过小火箭内 Per-App 菜单按需切换）。
+      配置完不必重启，下次启动该 App 时生效。
+    </p>
+    <p>
+      另一个典型场景是国区游戏。王者荣耀、和平精英走代理会掉帧、延迟翻倍，把它们排除掉，
+      只让"外服游戏"走代理，一台手机能同时满足两种需求。
+    </p>
+
+    <h2 id="xsjs67-battery">耗电与后台保活</h2>
+    <p>
+      小火箭常驻会耗电，这是真的。但耗电程度主要取决于两件事：协议加密强度和是否开着 TUN 式的全局接管。
+    </p>
+    <ul>
+      <li><strong>协议选择</strong>：VMess + TLS 的 CPU 开销中等；Reality 握手更重但只在建连时；Hysteria2 走 QUIC，UDP 密集场景耗电高一档，但抗丢包强。日常刷网页用 VMess 够，看 4K 用 Hysteria2 更顺。</li>
+      <li><strong>关闭无用日志</strong>：小火箭的「记录」开着会持续写本地存储，一晚上能掉 8% 电量。不用排查问题时把它关掉。</li>
+      <li><strong>低电量模式</strong>：iOS 低电量模式会压后台网络，代理会不稳。要长时间挂着就把低电量模式关掉，或者插着电用。</li>
+    </ul>
+    <p>
+      后台掉线的判断：切回主屏 30 秒，再打开浏览器访问一个海外站点。如果第一次访问慢、第二次正常，
+      说明连接被挂起重建了，属于正常省电行为；如果一直打不开，是后台被系统杀了，去设置里确认小火箭没被"后台 App 刷新"关掉。
+    </p>
+
+    <h2 id="xsjs67-trouble">断连与超时排查</h2>
+    <p>
+      按"先排除自身再怀疑服务商"的顺序走：
+    </p>
+    <div class="xsjs67-table-wrap">
+      <table class="xsjs67-table">
+        <caption>小火箭常见问题对照</caption>
+        <thead>
+          <tr><th>现象</th><th>先查这</th><th>再查这</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>订阅导入后 0 节点</td>
+            <td>链接是否被截断</td>
+            <td>是否用了 Clash 的 YAML 链接（格式不对）</td>
+          </tr>
+          <tr>
+            <td>节点全红、延迟测不出</td>
+            <td>本地网络能否访问订阅域名</td>
+            <td>系统时间是否偏差超过 90 秒（TLS 会失败）</td>
+          </tr>
+          <tr>
+            <td>能连但打开是本地提示页</td>
+            <td>DNS 被污染，换 DoH</td>
+            <td>规则误把该域名判成 DIRECT</td>
+          </tr>
+          <tr>
+            <td>看视频一直缓冲</td>
+            <td>节点是否被限速（中转档常见）</td>
+            <td>换流媒体分组的原生 IP 节点</td>
+          </tr>
+          <tr>
+            <td>隔夜后必掉</td>
+            <td>后台 App 刷新是否关闭</td>
+            <td>低电量模式 / 系统自动省电</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      "系统时间偏差"这条很多人想不到。iOS 的时间如果和标准时间差超过 90 秒，TLS 证书校验会直接失败，
+      表现就是所有节点都连不上但网络本身是好的。设置 → 通用 → 日期与时间 → 打开"自动设置"能解决。
+    </p>
+    <p>
+      还有一条：换了 Wi-Fi 之后节点全超时，很可能是新网络的运营商对加密流量做了处理，或者你那边的路由把 443 端口限了。
+      切到蜂窝数据测一次，能区分是网络问题还是节点问题。
+    </p>
+    <p>
+      如果确认是线路晚高峰拥堵导致看视频卡，那不是客户端能解决的。
+      <a href="./iplc-vs-relay-latency.html">专线和中转的延迟对比</a>里有具体数据，中转档在 22:30 的吞吐衰减能到 27%，
+      这种时候只能换线路等级。桌面端用户可以先看 <a href="./clash-verge-subscribe.html">Clash Verge 的完整配置流程</a>，
+      两端订阅是同一套。
+    </p>
+
+    <div class="xsjs67-inline-cta">
+      <h3>小火箭节点订阅，Base64 与专用直链双格式</h3>
+      <p>夏时加速器三档套餐均提供 Shadowrocket 订阅，含流媒体与 AI 服务分组，5GB 试用不收钱。</p>
+      <a class="xsjs67-btn" href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">领取试用并获取订阅</a>
+    </div>
+
+    <div class="xsjs67-related">
+      <h2>接着读</h2>
+      <ul>
+        <li><a href="./iplc-vs-relay-latency.html"><b>线路</b>IEPL/IPLC 专线机场与普通中转节点的延迟丢包率对比</a></li>
+        <li><a href="./clash-verge-subscribe.html"><b>桌面</b>Clash Verge Rev 订阅导入与 TUN 模式排障全流程</a></li>
+        <li><a href="./index.html"><b>首页</b>夏时加速器晚高峰节点延迟表与三档套餐</a></li>
+      </ul>
+    </div>
+
+  </main>
+
+  <footer class="xsjs67-foot">
+    <div class="xsjs67-foot-links">
+      <a href="./index.html">首页</a>
+      <a href="./iplc-vs-relay-latency.html">专线延迟对比</a>
+      <a href="./clash-verge-subscribe.html">Clash Verge 教程</a>
+      <a href="./shadowrocket-node-guide.html">小火箭实战</a>
+      <a href="./sitemap.xml">站点地图</a>
+      <a href="https://189.24.66" target="_blank" rel="sponsored noopener noreferrer">获取订阅</a>
+    </div>
+    <p class="xsjs67-foot-fine">
+      本文基于 Shadowrocket 2.2.x 与 iOS 18 实测撰写，App 界面可能随版本更新变化。
+      所有加速服务仅用于访问公开网络资源与跨境办公协作，请遵守所在地法律法规与各服务条款。
+    </p>
+    <p class="xsjs67-foot-copy">© 2026 xsjs-core67.com.cn · 夏时加速器 · 页面更新于 2026-12-07</p>
+  </footer>
+
+</div>
+
+<script src="./js/xsjs67-core.js"></script>
+</body>
+</html>
